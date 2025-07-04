@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://api-unapec-v2-env.eba-nxn7y429.us-east-1.elasticbeanstalk.com';
+const API_BASE_URL = 'http://api-unapec-v2-env.eba-nxn7y429.us-east-1.elasticbeanstalk.com';
 
 // Mock data for demo purposes
 const mockData = {
