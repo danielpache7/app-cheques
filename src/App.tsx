@@ -6,6 +6,9 @@ import Header from './components/Layout/Header';
 import Dashboard from './components/Dashboard/Dashboard';
 import ProviderList from './components/Providers/ProviderList';
 import ConceptList from './components/Concepts/ConceptList';
+import CheckRequestList from './components/CheckRequests/CheckRequestList';
+import CheckList from './components/Checks/CheckList';
+import AccountingList from './components/Accounting/AccountingList';
 
 const AppContent: React.FC = () => {
   const { isAuthenticated, loading } = useApp();
@@ -78,32 +81,11 @@ const AppContent: React.FC = () => {
       case 'providers':
         return <ProviderList />;
       case 'requests':
-        return (
-          <div className="p-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Solicitudes de Cheques</h3>
-              <p className="text-gray-600">Esta sección manejará las solicitudes de cheques y aprobaciones.</p>
-            </div>
-          </div>
-        );
+        return <CheckRequestList />;
       case 'checks':
-        return (
-          <div className="p-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Administración de Cheques</h3>
-              <p className="text-gray-600">Esta sección verá y administrará los cheques generados.</p>
-            </div>
-          </div>
-        );
+        return <CheckList />;
       case 'accounting':
-        return (
-          <div className="p-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Asientos Contables</h3>
-              <p className="text-gray-600">Esta sección revisará y publicará asientos contables.</p>
-            </div>
-          </div>
-        );
+        return <AccountingList />;
       case 'search':
         return (
           <div className="p-6">
