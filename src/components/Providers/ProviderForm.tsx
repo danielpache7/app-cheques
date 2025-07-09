@@ -45,15 +45,15 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
     const newErrors: Record<string, string> = {};
     
     if (!formData.nombre.trim()) {
-      newErrors.nombre = 'Name is required';
+      newErrors.nombre = 'El nombre es requerido';
     }
     
     if (!formData.cedulaRnc.trim()) {
-      newErrors.cedulaRnc = 'Cédula/RNC is required';
+      newErrors.cedulaRnc = 'La cédula/RNC es requerida';
     }
     
     if (!formData.cuentaContableProveedor.trim()) {
-      newErrors.cuentaContableProveedor = 'Accounting account is required';
+      newErrors.cuentaContableProveedor = 'La cuenta contable es requerida';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -86,7 +86,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold text-gray-900">
-              {provider ? 'Edit Provider' : 'Add New Provider'}
+              {provider ? 'Editar Proveedor' : 'Agregar Nuevo Proveedor'}
             </h2>
             <button
               onClick={onCancel}
@@ -101,7 +101,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Name *
+                Nombre *
               </label>
               <input
                 type="text"
@@ -111,7 +111,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                   errors.nombre ? 'border-red-500' : 'border-gray-300'
                 }`}
-                placeholder="Enter provider name"
+                placeholder="Ingresa el nombre del proveedor"
               />
               {errors.nombre && (
                 <p className="text-red-500 text-sm mt-1">{errors.nombre}</p>
@@ -120,7 +120,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Person Type *
+                Tipo de Persona *
               </label>
               <select
                 name="tipoPersona"
@@ -129,7 +129,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 <option value="Fisica">Individual (Física)</option>
-                <option value="Juridica">Company (Jurídica)</option>
+                <option value="Juridica">Empresa (Jurídica)</option>
               </select>
             </div>
 
@@ -145,7 +145,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                   errors.cedulaRnc ? 'border-red-500' : 'border-gray-300'
                 }`}
-                placeholder="Enter identification number"
+                placeholder="Ingresa el número de identificación"
               />
               {errors.cedulaRnc && (
                 <p className="text-red-500 text-sm mt-1">{errors.cedulaRnc}</p>
@@ -169,7 +169,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Accounting Account *
+                Cuenta Contable *
               </label>
               <input
                 type="text"
@@ -179,7 +179,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                   errors.cuentaContableProveedor ? 'border-red-500' : 'border-gray-300'
                 }`}
-                placeholder="Enter accounting account (e.g., 2101.01.01)"
+                placeholder="Ingresa la cuenta contable (ej: 2101.01.01)"
               />
               {errors.cuentaContableProveedor && (
                 <p className="text-red-500 text-sm mt-1">{errors.cuentaContableProveedor}</p>
@@ -195,13 +195,13 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
                   onChange={handleChange}
                   className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-sm font-medium text-gray-700">Active</span>
+                <span className="text-sm font-medium text-gray-700">Activo</span>
               </label>
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email
+                Correo Electrónico
               </label>
               <input
                 type="email"
@@ -209,13 +209,13 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
                 value={formData.email}
                 onChange={handleChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter email address"
+                placeholder="Ingresa la dirección de correo"
               />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Phone
+                Teléfono
               </label>
               <input
                 type="tel"
@@ -223,14 +223,14 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
                 value={formData.telefono}
                 onChange={handleChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter phone number"
+                placeholder="Ingresa el número de teléfono"
               />
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Address
+              Dirección
             </label>
             <textarea
               name="direccion"
@@ -238,7 +238,7 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
               onChange={handleChange}
               rows={3}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Enter full address"
+              placeholder="Ingresa la dirección completa"
             />
           </div>
 
@@ -248,13 +248,13 @@ const ProviderForm: React.FC<ProviderFormProps> = ({ provider, onSubmit, onCance
               onClick={onCancel}
               className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              Cancel
+              Cancelar
             </button>
             <button
               type="submit"
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              {provider ? 'Update Provider' : 'Add Provider'}
+              {provider ? 'Actualizar Proveedor' : 'Agregar Proveedor'}
             </button>
           </div>
         </form>

@@ -26,44 +26,44 @@ const AppContent: React.FC = () => {
   const getTabTitle = (tab: string) => {
     switch (tab) {
       case 'dashboard':
-        return 'Dashboard';
+        return 'Panel Principal';
       case 'concepts':
-        return 'Payment Concepts';
+        return 'Conceptos de Pago';
       case 'providers':
-        return 'Providers';
+        return 'Proveedores';
       case 'requests':
-        return 'Check Requests';
+        return 'Solicitudes de Cheques';
       case 'checks':
-        return 'Checks';
+        return 'Cheques';
       case 'accounting':
-        return 'Accounting Entries';
+        return 'Asientos Contables';
       case 'search':
-        return 'Search';
+        return 'Búsqueda';
       case 'users':
-        return 'Users';
+        return 'Usuarios';
       default:
-        return 'Dashboard';
+        return 'Panel Principal';
     }
   };
 
   const getTabSubtitle = (tab: string) => {
     switch (tab) {
       case 'dashboard':
-        return 'Overview of system metrics and recent activity';
+        return 'Vista general de métricas del sistema y actividad reciente';
       case 'concepts':
-        return 'Manage payment concepts and categories for check requests';
+        return 'Administra conceptos de pago y categorías para solicitudes de cheques';
       case 'providers':
-        return 'Manage provider information and accounts';
+        return 'Administra información de proveedores y cuentas';
       case 'requests':
-        return 'Handle check requests and approvals';
+        return 'Maneja solicitudes de cheques y aprobaciones';
       case 'checks':
-        return 'View and manage generated checks';
+        return 'Ver y administrar cheques generados';
       case 'accounting':
-        return 'Review and post accounting entries';
+        return 'Revisar y publicar asientos contables';
       case 'search':
-        return 'Search checks and transactions';
+        return 'Buscar cheques y transacciones';
       case 'users':
-        return 'Manage user accounts and permissions';
+        return 'Administrar cuentas de usuarios y permisos';
       default:
         return '';
     }
@@ -81,8 +81,8 @@ const AppContent: React.FC = () => {
         return (
           <div className="p-6">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Check Requests</h3>
-              <p className="text-gray-600">This section will handle check requests and approvals.</p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Solicitudes de Cheques</h3>
+              <p className="text-gray-600">Esta sección manejará las solicitudes de cheques y aprobaciones.</p>
             </div>
           </div>
         );
@@ -90,8 +90,8 @@ const AppContent: React.FC = () => {
         return (
           <div className="p-6">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Checks Management</h3>
-              <p className="text-gray-600">This section will view and manage generated checks.</p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Administración de Cheques</h3>
+              <p className="text-gray-600">Esta sección verá y administrará los cheques generados.</p>
             </div>
           </div>
         );
@@ -99,8 +99,8 @@ const AppContent: React.FC = () => {
         return (
           <div className="p-6">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Accounting Entries</h3>
-              <p className="text-gray-600">This section will review and post accounting entries.</p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Asientos Contables</h3>
+              <p className="text-gray-600">Esta sección revisará y publicará asientos contables.</p>
             </div>
           </div>
         );
@@ -108,8 +108,8 @@ const AppContent: React.FC = () => {
         return (
           <div className="p-6">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Search & Reports</h3>
-              <p className="text-gray-600">This section will provide search functionality and reports.</p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Búsqueda y Reportes</h3>
+              <p className="text-gray-600">Esta sección proporcionará funcionalidad de búsqueda y reportes.</p>
             </div>
           </div>
         );
@@ -117,8 +117,8 @@ const AppContent: React.FC = () => {
         return (
           <div className="p-6">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8 text-center">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">User Management</h3>
-              <p className="text-gray-600">This section will manage user accounts and permissions.</p>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Administración de Usuarios</h3>
+              <p className="text-gray-600">Esta sección administrará cuentas de usuarios y permisos.</p>
             </div>
           </div>
         );

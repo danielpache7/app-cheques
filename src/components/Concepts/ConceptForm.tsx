@@ -31,7 +31,7 @@ const ConceptForm: React.FC<ConceptFormProps> = ({ concept, onSubmit, onCancel }
     const newErrors: Record<string, string> = {};
     
     if (!formData.descripcion.trim()) {
-      newErrors.descripcion = 'Description is required';
+      newErrors.descripcion = 'La descripción es requerida';
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -63,7 +63,7 @@ const ConceptForm: React.FC<ConceptFormProps> = ({ concept, onSubmit, onCancel }
         <div className="p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-semibold text-gray-900">
-              {concept ? 'Edit Concept' : 'Add New Concept'}
+              {concept ? 'Editar Concepto' : 'Agregar Nuevo Concepto'}
             </h2>
             <button
               onClick={onCancel}
@@ -77,7 +77,7 @@ const ConceptForm: React.FC<ConceptFormProps> = ({ concept, onSubmit, onCancel }
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Description *
+              Descripción *
             </label>
             <textarea
               name="descripcion"
@@ -87,7 +87,7 @@ const ConceptForm: React.FC<ConceptFormProps> = ({ concept, onSubmit, onCancel }
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                 errors.descripcion ? 'border-red-500' : 'border-gray-300'
               }`}
-              placeholder="Enter a detailed description of this concept"
+              placeholder="Ingresa una descripción detallada de este concepto"
             />
             {errors.descripcion && (
               <p className="text-red-500 text-sm mt-1">{errors.descripcion}</p>
@@ -103,7 +103,7 @@ const ConceptForm: React.FC<ConceptFormProps> = ({ concept, onSubmit, onCancel }
                 onChange={handleChange}
                 className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-sm font-medium text-gray-700">Active</span>
+              <span className="text-sm font-medium text-gray-700">Activo</span>
             </label>
           </div>
 
@@ -113,13 +113,13 @@ const ConceptForm: React.FC<ConceptFormProps> = ({ concept, onSubmit, onCancel }
               onClick={onCancel}
               className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
             >
-              Cancel
+              Cancelar
             </button>
             <button
               type="submit"
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
             >
-              {concept ? 'Update Concept' : 'Add Concept'}
+              {concept ? 'Actualizar Concepto' : 'Agregar Concepto'}
             </button>
           </div>
         </form>

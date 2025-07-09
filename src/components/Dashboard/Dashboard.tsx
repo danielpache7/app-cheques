@@ -38,14 +38,14 @@ const Dashboard: React.FC = () => {
           generatedChecks: 8,
           totalAmount: 125750.50,
           recentRequests: [
-            { id: 'CR-1001', provider: 'Provider 1', amount: 6000, status: 'Pending' },
-            { id: 'CR-1002', provider: 'Provider 2', amount: 7000, status: 'Pending' },
-            { id: 'CR-1003', provider: 'Provider 3', amount: 8000, status: 'Pending' }
+            { id: 'CR-1001', provider: 'Proveedor 1', amount: 6000, status: 'Pendiente' },
+            { id: 'CR-1002', provider: 'Proveedor 2', amount: 7000, status: 'Pendiente' },
+            { id: 'CR-1003', provider: 'Proveedor 3', amount: 8000, status: 'Pendiente' }
           ],
           recentChecks: [
-            { id: 'CHK-2001', provider: 'Provider 1', amount: 10000, status: 'Issued' },
-            { id: 'CHK-2002', provider: 'Provider 2', amount: 12000, status: 'Issued' },
-            { id: 'CHK-2003', provider: 'Provider 3', amount: 14000, status: 'Issued' }
+            { id: 'CHK-2001', provider: 'Proveedor 1', amount: 10000, status: 'Emitido' },
+            { id: 'CHK-2002', provider: 'Proveedor 2', amount: 12000, status: 'Emitido' },
+            { id: 'CHK-2003', provider: 'Proveedor 3', amount: 14000, status: 'Emitido' }
           ]
         });
         setUsingMockData(true);
@@ -60,32 +60,32 @@ const Dashboard: React.FC = () => {
 
   const statCards = [
     {
-      title: 'Total Providers',
+      title: 'Total de Proveedores',
       value: stats?.totalProviders || 0,
       icon: Users,
       color: 'bg-blue-500',
-      change: '+5 this month'
+      change: '+5 este mes'
     },
     {
-      title: 'Pending Requests',
+      title: 'Solicitudes Pendientes',
       value: stats?.pendingRequests || 0,
       icon: FileText,
       color: 'bg-amber-500',
-      change: '3 today'
+      change: '3 hoy'
     },
     {
-      title: 'Generated Checks',
+      title: 'Cheques Generados',
       value: stats?.generatedChecks || 0,
       icon: CreditCard,
       color: 'bg-emerald-500',
-      change: '+2 today'
+      change: '+2 hoy'
     },
     {
-      title: 'Total Amount',
+      title: 'Monto Total',
       value: `$${(stats && typeof stats.totalAmount === 'number' ? stats.totalAmount : 0).toLocaleString()}`,
       icon: DollarSign,
       color: 'bg-purple-500',
-      change: '+12% this month'
+      change: '+12% este mes'
     }
   ];
 
@@ -94,7 +94,7 @@ const Dashboard: React.FC = () => {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading dashboard data...</p>
+          <p className="mt-4 text-gray-600">Cargando datos del panel...</p>
         </div>
       </div>
     );
@@ -111,11 +111,11 @@ const Dashboard: React.FC = () => {
             </div>
             <div className="ml-3">
               <h3 className="text-sm font-medium text-blue-800">
-                Demo Mode Active
+                Modo Demo Activo
               </h3>
               <div className="mt-2 text-sm text-blue-700">
-                <p>The external API is currently unavailable, so we're showing demo data to showcase the application's functionality.</p>
-                <p className="mt-1">All features are working normally with sample data.</p>
+                <p>La API externa no está disponible actualmente, por lo que mostramos datos de demostración para mostrar la funcionalidad de la aplicación.</p>
+                <p className="mt-1">Todas las funciones funcionan normalmente con datos de muestra.</p>
               </div>
             </div>
           </div>
@@ -147,16 +147,16 @@ const Dashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Recent Requests</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Solicitudes Recientes</h3>
             <button className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors">
-              View all
+              Ver todas
             </button>
           </div>
           <div className="space-y-4">
             {(stats?.recentRequests || [
-              { id: 'CR-1001', provider: 'Provider 1', amount: 6000, status: 'Pending' },
-              { id: 'CR-1002', provider: 'Provider 2', amount: 7000, status: 'Pending' },
-              { id: 'CR-1003', provider: 'Provider 3', amount: 8000, status: 'Pending' }
+              { id: 'CR-1001', provider: 'Proveedor 1', amount: 6000, status: 'Pendiente' },
+              { id: 'CR-1002', provider: 'Proveedor 2', amount: 7000, status: 'Pendiente' },
+              { id: 'CR-1003', provider: 'Proveedor 3', amount: 8000, status: 'Pendiente' }
             ]).map((request) => (
               <div key={request.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                 <div className="flex items-center space-x-3">
@@ -179,16 +179,16 @@ const Dashboard: React.FC = () => {
 
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Recent Checks</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Cheques Recientes</h3>
             <button className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors">
-              View all
+              Ver todos
             </button>
           </div>
           <div className="space-y-4">
             {(stats?.recentChecks || [
-              { id: 'CHK-2001', provider: 'Provider 1', amount: 10000, status: 'Issued' },
-              { id: 'CHK-2002', provider: 'Provider 2', amount: 12000, status: 'Issued' },
-              { id: 'CHK-2003', provider: 'Provider 3', amount: 14000, status: 'Issued' }
+              { id: 'CHK-2001', provider: 'Proveedor 1', amount: 10000, status: 'Emitido' },
+              { id: 'CHK-2002', provider: 'Proveedor 2', amount: 12000, status: 'Emitido' },
+              { id: 'CHK-2003', provider: 'Proveedor 3', amount: 14000, status: 'Emitido' }
             ]).map((check) => (
               <div key={check.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
                 <div className="flex items-center space-x-3">
@@ -212,19 +212,19 @@ const Dashboard: React.FC = () => {
 
       {/* Quick Actions */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Acciones Rápidas</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <button className="flex items-center space-x-3 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors group">
             <FileText className="w-5 h-5 text-blue-600 group-hover:scale-110 transition-transform" />
-            <span className="font-medium text-blue-600">New Check Request</span>
+            <span className="font-medium text-blue-600">Nueva Solicitud de Cheque</span>
           </button>
           <button className="flex items-center space-x-3 p-4 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors group">
             <CreditCard className="w-5 h-5 text-emerald-600 group-hover:scale-110 transition-transform" />
-            <span className="font-medium text-emerald-600">Generate Check</span>
+            <span className="font-medium text-emerald-600">Generar Cheque</span>
           </button>
           <button className="flex items-center space-x-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors group">
             <Users className="w-5 h-5 text-purple-600 group-hover:scale-110 transition-transform" />
-            <span className="font-medium text-purple-600">Add Provider</span>
+            <span className="font-medium text-purple-600">Agregar Proveedor</span>
           </button>
         </div>
       </div>
@@ -235,19 +235,19 @@ const Dashboard: React.FC = () => {
           {usingMockData ? (
             <>
               <CheckCircle className="w-4 h-4 text-blue-500" />
-              <span className="font-medium text-gray-700">Demo Mode</span>
+              <span className="font-medium text-gray-700">Modo Demo</span>
             </>
           ) : (
             <>
               <CheckCircle className="w-4 h-4 text-green-500" />
-              <span className="font-medium text-gray-700">Live Data</span>
+              <span className="font-medium text-gray-700">Datos en Vivo</span>
             </>
           )}
         </div>
         <p className="text-gray-600">
           {usingMockData 
-            ? 'Application is running in demo mode with sample data. All functionality is available for testing.'
-            : 'Connected to live API. Real-time data is being displayed.'
+            ? 'La aplicación está ejecutándose en modo demo con datos de muestra. Toda la funcionalidad está disponible para pruebas.'
+            : 'Conectado a la API en vivo. Se están mostrando datos en tiempo real.'
           }
         </p>
       </div>

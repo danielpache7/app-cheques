@@ -1,4 +1,5 @@
-const API_BASE_URL = 'http://api-unapec-v2-env.eba-nxn7y429.us-east-1.elasticbeanstalk.com';
+// const API_BASE_URL = 'http://api-unapec-v2-env.eba-nxn7y429.us-east-1.elasticbeanstalk.com';
+const API_BASE_URL = 'http://localhost:5257';
 
 // Mock data for demo purposes
 const mockData = {
@@ -417,7 +418,7 @@ class ApiService {
   // Crear nuevo proveedor
   async createProvider(providerData: {
     nombre: string;
-    tipoPersona: 'Fisica' | 'Juridica';
+    tipoPersona: number;
     cedulaRnc: string;
     balance: number;
     cuentaContableProveedor: string;
@@ -447,7 +448,7 @@ class ApiService {
   }
 
   // Actualizar proveedor
-  async updateProvider(id: number, providerData: Partial<import('../types').Provider>) {
+  async updateProvider(id: number, providerData: any) {
     console.log('✏️ Updating provider:', { id, providerData });
     
     const payload = {

@@ -78,7 +78,7 @@ const ProviderList: React.FC = () => {
   };
 
   const handleDeleteProvider = async (id: number) => {
-    if (window.confirm('Are you sure you want to delete this provider?')) {
+    if (window.confirm('¿Estás seguro de que quieres eliminar este proveedor?')) {
       try {
         await apiService.deleteProvider(id);
         fetchProviders();
@@ -93,15 +93,18 @@ const ProviderList: React.FC = () => {
   const handleFormSubmit = async (data: Partial<Provider>) => {
     try {
       console.log('📝 Submitting provider form with data:', data);
-      
+      const tipoPersonaMap = { Fisica: 1, Juridica: 2 };
+      const dataToSend = {
+        ...data,
+        tipoPersona: tipoPersonaMap[data.tipoPersona as 'Fisica' | 'Juridica'],
+      };
       if (selectedProvider) {
         console.log('✏️ Updating existing provider:', selectedProvider.id);
-        await apiService.updateProvider(selectedProvider.id, data);
+        await apiService.updateProvider(selectedProvider.id, dataToSend);
       } else {
         console.log('➕ Creating new provider');
-        await apiService.createProvider(data as any);
+        await apiService.createProvider(dataToSend as any);
       }
-      
       setShowForm(false);
       fetchProviders();
       console.log('✅ Provider operation completed successfully');
@@ -129,7 +132,7 @@ const ProviderList: React.FC = () => {
       <div className="flex items-center justify-center h-64">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading providers...</p>
+          <p className="mt-4 text-gray-600">Cargando proveedores...</p>
         </div>
       </div>
     );
@@ -146,10 +149,10 @@ const ProviderList: React.FC = () => {
             </div>
             <div className="ml-3">
               <h3 className="text-sm font-medium text-blue-800">
-                Demo Mode Active
+                Modo Demo Activo
               </h3>
               <div className="mt-2 text-sm text-blue-700">
-                <p>Showing sample provider data for demonstration purposes.</p>
+                <p>Mostrando datos de ejemplo de proveedores para demostración.</p>
               </div>
             </div>
           </div>
@@ -158,15 +161,15 @@ const ProviderList: React.FC = () => {
 
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Providers</h2>
-          <p className="text-gray-600 mt-1">Manage provider information and accounts</p>
+          <h2 className="text-2xl font-bold text-gray-900">Proveedores</h2>
+          <p className="text-gray-600 mt-1">Administra información de proveedores y cuentas</p>
         </div>
         <button
           onClick={handleAddProvider}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          <span>Add Provider</span>
+          <span>Agregar Proveedor</span>
         </button>
       </div>
 
@@ -177,7 +180,7 @@ const ProviderList: React.FC = () => {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
-              placeholder="Search providers by name or cédula/RNC..."
+              placeholder="Buscar proveedores por nombre o cédula/RNC..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -185,7 +188,7 @@ const ProviderList: React.FC = () => {
           </div>
           <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
             <Filter className="w-4 h-4" />
-            <span>Filter</span>
+            <span>Filtrar</span>
           </button>
         </div>
       </div>
@@ -212,7 +215,7 @@ const ProviderList: React.FC = () => {
                       ? 'bg-blue-100 text-blue-800' 
                       : 'bg-green-100 text-green-800'
                   }`}>
-                    {provider.tipoPersona === 'Juridica' ? 'Company' : 'Individual'}
+                    {provider.tipoPersona === 'Juridica' ? 'Empresa' : 'Individual'}
                   </span>
                 </div>
               </div>
@@ -220,14 +223,14 @@ const ProviderList: React.FC = () => {
                 <button
                   onClick={() => handleEditProvider(provider)}
                   className="p-1 text-blue-600 hover:text-blue-800 transition-colors"
-                  title="Edit provider"
+                  title="Editar proveedor"
                 >
                   <Edit className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleDeleteProvider(provider.id)}
                   className="p-1 text-red-600 hover:text-red-800 transition-colors"
-                  title="Delete provider"
+                  title="Eliminar proveedor"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -244,11 +247,11 @@ const ProviderList: React.FC = () => {
                 <span className="text-sm font-medium text-gray-900">${provider.balance.toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-500">Account:</span>
+                <span className="text-sm text-gray-500">Cuenta:</span>
                 <span className="text-sm font-medium text-gray-900">{provider.cuentaContableProveedor}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-500">Status:</span>
+                <span className="text-sm text-gray-500">Estado:</span>
                 <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
                   provider.estado 
                     ? 'bg-green-100 text-green-800' 
@@ -259,7 +262,7 @@ const ProviderList: React.FC = () => {
                   ) : (
                     <XCircle className="w-3 h-3 mr-1" />
                   )}
-                  {provider.estado ? 'Active' : 'Inactive'}
+                  {provider.estado ? 'Activo' : 'Inactivo'}
                 </span>
               </div>
             </div>
@@ -276,8 +279,8 @@ const ProviderList: React.FC = () => {
             )}
             
             <div className="text-xs text-gray-500 mt-3 pt-3 border-t border-gray-200">
-              <p>Created: {provider.fechaCreacion ? new Date(provider.fechaCreacion).toLocaleDateString() : 'Unknown'}</p>
-              <p>Modified: {provider.fechaModificacion ? new Date(provider.fechaModificacion).toLocaleDateString() : 'Never'}</p>
+              <p>Creado: {provider.fechaCreacion ? new Date(provider.fechaCreacion).toLocaleDateString() : 'Desconocido'}</p>
+              <p>Modificado: {provider.fechaModificacion ? new Date(provider.fechaModificacion).toLocaleDateString() : 'Nunca'}</p>
             </div>
           </div>
         ))}
@@ -287,16 +290,16 @@ const ProviderList: React.FC = () => {
       {filteredProviders.length === 0 && !loading && (
         <div className="text-center py-12">
           <Building className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No providers found</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-2">No se encontraron proveedores</h3>
           <p className="text-gray-600 mb-4">
-            {searchTerm ? 'No providers match your search criteria.' : 'Get started by creating your first provider.'}
+            {searchTerm ? 'No hay proveedores que coincidan con tus criterios de búsqueda.' : 'Comienza creando tu primer proveedor.'}
           </p>
           {!searchTerm && (
             <button
               onClick={handleAddProvider}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
             >
-              Add First Provider
+              Agregar Primer Proveedor
             </button>
           )}
         </div>
@@ -307,7 +310,7 @@ const ProviderList: React.FC = () => {
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
           <div className="flex items-center justify-between">
             <div className="text-sm text-gray-700">
-              Showing {filteredProviders.length} of {providers.length} providers
+              Mostrando {filteredProviders.length} de {providers.length} proveedores
             </div>
             <div className="flex items-center space-x-2">
               <button
@@ -315,7 +318,7 @@ const ProviderList: React.FC = () => {
                 disabled={currentPage === 1}
                 className="px-3 py-1 border border-gray-300 rounded disabled:opacity-50 hover:bg-gray-50 transition-colors"
               >
-                Previous
+                Anterior
               </button>
               <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded">
                 {currentPage}
@@ -325,7 +328,7 @@ const ProviderList: React.FC = () => {
                 disabled={currentPage === totalPages}
                 className="px-3 py-1 border border-gray-300 rounded disabled:opacity-50 hover:bg-gray-50 transition-colors"
               >
-                Next
+                Siguiente
               </button>
             </div>
           </div>
