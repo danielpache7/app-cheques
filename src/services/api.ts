@@ -1,212 +1,21 @@
 // const API_BASE_URL = 'http://api-unapec-v2-env.eba-nxn7y429.us-east-1.elasticbeanstalk.com';
 const API_BASE_URL = 'http://localhost:5257';
 
-// Mock data for demo purposes
-const mockData = {
-  dashboardStats: {
-    data: {
-      totalProviders: 45,
-      pendingRequests: 12,
-      generatedChecks: 8,
-      totalAmount: 125750.50,
-      recentRequests: [
-        { id: 1, numeroSolicitud: 'SOL-001', proveedorId: 1, monto: 6000, estado: 'Pendiente' },
-        { id: 2, numeroSolicitud: 'SOL-002', proveedorId: 2, monto: 7000, estado: 'Pendiente' },
-        { id: 3, numeroSolicitud: 'SOL-003', proveedorId: 3, monto: 8000, estado: 'Pendiente' }
-      ],
-      recentChecks: [
-        { id: 1, numeroCheque: 'CHK-001', proveedorId: 1, monto: 10000, estado: 'Emitido' },
-        { id: 2, numeroCheque: 'CHK-002', proveedorId: 2, monto: 12000, estado: 'Emitido' },
-        { id: 3, numeroCheque: 'CHK-003', proveedorId: 3, monto: 14000, estado: 'Emitido' }
-      ]
-    }
-  },
-  concepts: [
-    {
-      id: 1,
-      descripcion: 'Pago a Proveedores',
-      estado: true,
-      fechaCreacion: '2024-01-01T00:00:00Z',
-      fechaModificacion: null
-    },
-    {
-      id: 2,
-      descripcion: 'Pago de Servicios Básicos',
-      estado: true,
-      fechaCreacion: '2024-01-02T00:00:00Z',
-      fechaModificacion: null
-    },
-    {
-      id: 3,
-      descripcion: 'Pago de Nómina',
-      estado: false,
-      fechaCreacion: '2024-01-03T00:00:00Z',
-      fechaModificacion: '2024-01-15T00:00:00Z'
-    }
-  ],
-  providers: [
-    {
-      id: 1,
-      nombre: 'Juan Pérez',
-      tipoPersona: 'Fisica',
-      cedulaRnc: '123456789',
-      balance: 15750.50,
-      cuentaContableProveedor: '2101.01.01',
-      estado: true,
-      email: 'juan@example.com',
-      telefono: '(809) 555-0101',
-      direccion: '123 Business St, Santo Domingo',
-      fechaCreacion: '2024-01-10T00:00:00Z',
-      fechaModificacion: null
-    },
-    {
-      id: 2,
-      nombre: 'ABC Corporation',
-      tipoPersona: 'Juridica',
-      cedulaRnc: '987654321',
-      balance: 28900.75,
-      cuentaContableProveedor: '2101.01.02',
-      estado: true,
-      email: 'contact@abc.com',
-      telefono: '(809) 555-0102',
-      direccion: '456 Commerce Ave, Santiago',
-      fechaCreacion: '2024-01-11T00:00:00Z',
-      fechaModificacion: null
-    }
-  ],
-  solicitudes: [
-    {
-      id: 1,
-      numeroSolicitud: 'SOL-2024-001',
-      proveedorId: 1,
-      monto: 5000.00,
-      fechaSolicitud: '2024-01-15T00:00:00Z',
-      estado: 'Pendiente',
-      cuentaContableProveedor: '2101.01.01',
-      cuentaContableBanco: '1001.01.01',
-      fechaCreacion: '2024-01-15T00:00:00Z',
-      fechaModificacion: null
-    }
-  ],
-  asientos: [
-    {
-      id: 1,
-      numeroAsiento: 'ASI-2024-001',
-      fecha: '2024-01-15',
-      descripcion: 'Asiento contable generado automáticamente',
-      montoTotal: 15000.00,
-      estado: 'PorEnviar',
-      año: 2024,
-      mes: 1,
-      fechaCreacion: '2024-01-15T00:00:00Z',
-      fechaModificacion: null
-    }
-  ]
-};
+import { ApiError } from '../utils/apiErrors';
 
 class ApiService {
   private isApiAvailable = false;
   private connectionTested = false;
 
   private async testApiConnection(): Promise<boolean> {
-    if (this.connectionTested) {
-      return this.isApiAvailable;
-    }
-
-    try {
-      console.log('🔍 Testing API connection to:', `${API_BASE_URL}/api/ConceptosPago`);
-      
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => {
-        console.log('⏰ API connection timeout after 10 seconds');
-        controller.abort();
-      }, 10000);
-
-      const testUrl = `${API_BASE_URL}/api/ConceptosPago`;
-      console.log('🌐 Testing URL:', testUrl);
-      console.log('🔒 Using HTTPS - Mixed Content Error should be resolved');
-
-      const response = await fetch(testUrl, {
-        signal: controller.signal,
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-      });
-      
-      clearTimeout(timeoutId);
-      
-      console.log('📡 Response status:', response.status);
-      console.log('📡 Response statusText:', response.statusText);
-      console.log('📡 Response headers:', Object.fromEntries(response.headers.entries()));
-      
-      if (response.ok) {
-        const testData = await response.json();
-        console.log('✅ API connection successful, sample data:', testData);
-        this.isApiAvailable = true;
-      } else {
-        console.log('❌ API returned error status:', response.status, response.statusText);
-        
-        try {
-          const errorText = await response.text();
-          console.log('❌ Error response body:', errorText);
-        } catch (bodyError) {
-          console.log('❌ Could not read error response body:', bodyError);
-        }
-        
-        this.isApiAvailable = false;
-      }
-      
-    } catch (error) {
-      console.log('❌ API connection failed with error:', error);
-      
-      if (error instanceof Error) {
-        console.log('❌ Error details:', {
-          name: error.name,
-          message: error.message,
-          stack: error.stack
-        });
-        
-        if (error.name === 'AbortError') {
-          console.log('⏰ Request was aborted due to timeout');
-        } else if (error.message.includes('CORS')) {
-          console.log('🚫 CORS error detected');
-          console.log('🔧 Solution: Add CORS headers to your .NET API');
-        } else if (error.message.includes('network') || error.message.includes('fetch')) {
-          console.log('🌐 Network error - API may be unreachable');
-        } else if (error.message.includes('SSL') || error.message.includes('certificate')) {
-          console.log('🔒 SSL/Certificate error');
-        }
-      }
-      
-      this.isApiAvailable = false;
-    }
-
-    this.connectionTested = true;
-    console.log('🏁 API availability test completed. Available:', this.isApiAvailable);
-    return this.isApiAvailable;
+    return true; // Simplified - let individual requests handle errors
   }
 
   private async request<T>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<T> {
-    const apiAvailable = await this.testApiConnection();
-    
-    if (!apiAvailable) {
-      console.log('🔄 API unavailable, returning mock data for:', endpoint);
-      return this.getMockData(endpoint);
-    }
-
     const url = `${API_BASE_URL}${endpoint}`;
-    
-    console.log('🌐 Making API Request to:', url);
-    console.log('📤 Request method:', options.method || 'GET');
-    console.log('📤 Request headers:', options.headers);
-    if (options.body) {
-      console.log('📤 Request body:', options.body);
-    }
     
     const config: RequestInit = {
       headers: {
@@ -220,77 +29,56 @@ class ApiService {
     try {
       const response = await fetch(url, config);
       
-      console.log('📡 Response received:', {
-        status: response.status,
-        statusText: response.statusText,
-        ok: response.ok,
-        headers: Object.fromEntries(response.headers.entries())
-      });
-      
       if (!response.ok) {
-        let errorText = '';
+        let errorData: any = null;
         try {
-          errorText = await response.text();
-          console.error('❌ Error response body:', errorText);
+          const contentType = response.headers.get('content-type');
+          if (contentType && contentType.includes('application/json')) {
+            errorData = await response.json();
+          } else {
+            errorData = await response.text();
+          }
         } catch (bodyError) {
-          console.error('❌ Could not read response body:', bodyError);
+          // Ignore body parsing errors
         }
         
-        throw new Error(`HTTP ${response.status}: ${response.statusText}${errorText ? ' - ' + errorText : ''}`);
+        throw ApiError.fromResponse(response, errorData);
+      }
+      
+      // Handle responses that might not have content (like DELETE operations)
+      const contentType = response.headers.get('content-type');
+      if (response.status === 204 || !contentType || !contentType.includes('application/json')) {
+        // No content or not JSON, return empty object
+        return {} as T;
       }
       
       const data = await response.json();
-      console.log('✅ API Response data received:', data);
       return data;
     } catch (error) {
-      console.error('💥 API request failed:', error);
-      console.log('🔄 Falling back to mock data');
-      return this.getMockData(endpoint);
+      if (error instanceof ApiError) {
+        throw error;
+      }
+      if (error instanceof Error) {
+        throw new ApiError(0, error.message);
+      }
+      throw new ApiError(0, 'Error de conexión con el servidor');
     }
-  }
-
-  private getMockData<T>(endpoint: string): T {
-    console.log('📦 Returning mock data for endpoint:', endpoint);
-    
-    if (endpoint.includes('/api/dashboard/stats')) {
-      return mockData.dashboardStats as T;
-    }
-    if (endpoint.includes('/api/ConceptosPago')) {
-      return mockData.concepts as T;
-    }
-    if (endpoint.includes('/api/Proveedores')) {
-      return mockData.providers as T;
-    }
-    if (endpoint.includes('/api/Solicitudes')) {
-      return mockData.solicitudes as T;
-    }
-    if (endpoint.includes('/api/Asientos')) {
-      return mockData.asientos as T;
-    }
-    
-    return { data: [], total: 0, page: 1, totalPages: 1 } as T;
   }
 
   // ========================================
-  // CONCEPTOS DE PAGO - ✅ IMPLEMENTADO
+  // CONCEPTOS DE PAGO
   // ========================================
   
-  // Obtener todos los conceptos de pago
   async getConcepts(page = 1, limit = 10, search = '', soloActivos = false) {
-    console.log('📋 Getting concepts with params:', { page, limit, search, soloActivos });
-    
-    const response = await this.request<import('../types').Concept[]>(`/api/ConceptosPago?soloActivos=${soloActivos}`);
-    
+    const response = await this.request<import('../types').Concept[]>(`/api/conceptospago?soloActivos=${soloActivos}`);
     const concepts = Array.isArray(response) ? response : [];
     
-    // Apply search filter if needed
     const filteredConcepts = search 
       ? concepts.filter(concept => 
           concept.descripcion && concept.descripcion.toLowerCase().includes(search.toLowerCase())
         )
       : concepts;
     
-    // Apply pagination
     const startIndex = (page - 1) * limit;
     const endIndex = startIndex + limit;
     const paginatedConcepts = filteredConcepts.slice(startIndex, endIndex);
@@ -304,16 +92,11 @@ class ApiService {
     };
   }
 
-  // Obtener concepto por ID
   async getConceptById(id: number) {
-    console.log('📋 Getting concept by ID:', id);
-    return this.request<import('../types').Concept>(`/api/ConceptosPago/${id}`);
+    return this.request<import('../types').Concept>(`/api/conceptospago/${id}`);
   }
 
-  // Crear nuevo concepto de pago
   async createConcept(conceptData: { descripcion: string; estado: boolean }) {
-    console.log('➕ Creating concept with data:', conceptData);
-    
     if (!conceptData.descripcion || conceptData.descripcion.trim() === '') {
       throw new Error('Description is required');
     }
@@ -323,59 +106,39 @@ class ApiService {
       estado: conceptData.estado
     };
     
-    console.log('📤 Sending payload to /api/ConceptosPago:', payload);
-    
-    return this.request('/api/ConceptosPago', {
+    return this.request('/api/conceptospago', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   }
 
-  // Actualizar concepto de pago
   async updateConcept(id: number, conceptData: { descripcion: string; estado: boolean }) {
-    console.log('✏️ Updating concept:', { id, conceptData });
-    
     const payload = {
       id: id,
       descripcion: conceptData.descripcion.trim(),
       estado: conceptData.estado
     };
     
-    console.log('📤 Sending update payload to /api/ConceptosPago/' + id + ':', payload);
-    
-    return this.request(`/api/ConceptosPago/${id}`, {
+    return this.request(`/api/conceptospago/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
   }
 
-  // Eliminar concepto de pago
   async deleteConcept(id: number) {
-    console.log('🗑️ Deleting concept:', id);
-    return this.request(`/api/ConceptosPago/${id}`, {
+    return this.request(`/api/conceptospago/${id}`, {
       method: 'DELETE',
     });
   }
 
-  // Test CORS
-  async testCors() {
-    console.log('🧪 Testing CORS');
-    return this.request('/api/ConceptosPago/test-cors');
-  }
-
   // ========================================
-  // PROVEEDORES - ✅ IMPLEMENTADO
+  // PROVEEDORES
   // ========================================
   
-  // Obtener todos los proveedores
   async getProviders(page = 1, limit = 10, search = '', soloActivos = false) {
-    console.log('👥 Getting providers with params:', { page, limit, search, soloActivos });
-    
-    const response = await this.request<import('../types').Provider[]>(`/api/Proveedores?soloActivos=${soloActivos}`);
-    
+    const response = await this.request<import('../types').Provider[]>(`/api/proveedores?soloActivos=${soloActivos}`);
     const providers = Array.isArray(response) ? response : [];
     
-    // Apply search filter if needed
     const filteredProviders = search 
       ? providers.filter(provider => 
           (provider.nombre && provider.nombre.toLowerCase().includes(search.toLowerCase())) ||
@@ -383,7 +146,6 @@ class ApiService {
         )
       : providers;
     
-    // Apply pagination
     const startIndex = (page - 1) * limit;
     const endIndex = startIndex + limit;
     const paginatedProviders = filteredProviders.slice(startIndex, endIndex);
@@ -397,25 +159,18 @@ class ApiService {
     };
   }
 
-  // Obtener proveedor por ID
   async getProviderById(id: number) {
-    console.log('👥 Getting provider by ID:', id);
-    return this.request<import('../types').Provider>(`/api/Proveedores/${id}`);
+    return this.request<import('../types').Provider>(`/api/proveedores/${id}`);
   }
 
-  // Obtener proveedores por tipo de persona
-  async getProvidersByType(tipoPersona: 'Fisica' | 'Juridica') {
-    console.log('👥 Getting providers by type:', tipoPersona);
-    return this.request<import('../types').Provider[]>(`/api/Proveedores/por-tipo/${tipoPersona}`);
-  }
-
-  // Buscar proveedor por cédula/RNC
   async getProviderByCedula(cedula: string) {
-    console.log('👥 Getting provider by cedula:', cedula);
-    return this.request<import('../types').Provider>(`/api/Proveedores/por-cedula/${cedula}`);
+    return this.request<import('../types').Provider>(`/api/proveedores/por-cedula/${encodeURIComponent(cedula)}`);
   }
 
-  // Crear nuevo proveedor
+  async getProvidersByType(tipoPersona: 'Fisica' | 'Juridica') {
+    return this.request<import('../types').Provider[]>(`/api/proveedores/por-tipo/${tipoPersona}`);
+  }
+
   async createProvider(providerData: {
     nombre: string;
     tipoPersona: number;
@@ -427,8 +182,6 @@ class ApiService {
     telefono?: string;
     direccion?: string;
   }) {
-    console.log('➕ Creating provider:', providerData);
-    
     const payload = {
       nombre: providerData.nombre.trim(),
       tipoPersona: providerData.tipoPersona,
@@ -441,48 +194,40 @@ class ApiService {
       direccion: providerData.direccion?.trim()
     };
     
-    return this.request('/api/Proveedores', {
+    return this.request('/api/proveedores', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   }
 
-  // Actualizar proveedor
   async updateProvider(id: number, providerData: any) {
-    console.log('✏️ Updating provider:', { id, providerData });
-    
     const payload = {
       id: id,
       ...providerData
     };
     
-    return this.request(`/api/Proveedores/${id}`, {
+    return this.request(`/api/proveedores/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
   }
 
-  // Eliminar proveedor
   async deleteProvider(id: number) {
-    console.log('🗑️ Deleting provider:', id);
-    return this.request(`/api/Proveedores/${id}`, {
+    return this.request(`/api/proveedores/${id}`, {
       method: 'DELETE',
     });
   }
 
   // ========================================
-  // SOLICITUDES DE CHEQUES - ✅ IMPLEMENTADO
+  // SOLICITUDES DE CHEQUES
   // ========================================
   
-  // Obtener todas las solicitudes
   async getCheckRequests(page = 1, limit = 10, filters: {
     proveedorId?: number;
     estado?: 'Pendiente' | 'Anulada' | 'ChequeGenerado';
     fechaInicio?: string;
     fechaFin?: string;
   } = {}) {
-    console.log('📝 Getting check requests with params:', { page, limit, filters });
-    
     const params = new URLSearchParams();
     if (filters.proveedorId) params.append('proveedorId', filters.proveedorId.toString());
     if (filters.estado) params.append('estado', filters.estado);
@@ -490,24 +235,36 @@ class ApiService {
     if (filters.fechaFin) params.append('fechaFin', filters.fechaFin);
     
     const queryString = params.toString();
-    const endpoint = `/api/Solicitudes${queryString ? '?' + queryString : ''}`;
+    const endpoint = `/api/solicitudes${queryString ? '?' + queryString : ''}`;
     
-    return this.request(endpoint);
+    const response = await this.request(endpoint);
+    
+    // Map the response data to CheckRequest format for backward compatibility
+    if (response && Array.isArray(response)) {
+      const { mapSolicitudArrayToCheckRequests } = await import('../utils/apiMappers');
+      return {
+        data: mapSolicitudArrayToCheckRequests(response),
+        totalPages: 1, // API doesn't return pagination info yet
+        currentPage: page,
+        totalItems: response.length
+      };
+    }
+    
+    return response;
   }
 
-  // Obtener solicitud por ID
   async getCheckRequestById(id: number) {
-    console.log('📝 Getting check request by ID:', id);
-    return this.request<import('../types').CheckRequest>(`/api/Solicitudes/${id}`);
+    const response = await this.request(`/api/solicitudes/${id}`);
+    
+    // Map the response data to CheckRequest format for backward compatibility
+    if (response) {
+      const { mapSolicitudToCheckRequest } = await import('../utils/apiMappers');
+      return mapSolicitudToCheckRequest(response);
+    }
+    
+    return response;
   }
 
-  // Obtener solicitudes pendientes
-  async getPendingCheckRequests() {
-    console.log('📝 Getting pending check requests');
-    return this.request<import('../types').CheckRequest[]>('/api/Solicitudes/pendientes');
-  }
-
-  // Crear nueva solicitud de cheque
   async createCheckRequest(requestData: {
     proveedorId: number;
     monto: number;
@@ -516,8 +273,6 @@ class ApiService {
     conceptoId?: number;
     descripcion?: string;
   }) {
-    console.log('➕ Creating check request:', requestData);
-    
     const payload = {
       proveedorId: requestData.proveedorId,
       monto: requestData.monto,
@@ -527,13 +282,12 @@ class ApiService {
       descripcion: requestData.descripcion?.trim()
     };
     
-    return this.request('/api/Solicitudes', {
+    return this.request('/api/solicitudes', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   }
 
-  // Actualizar solicitud
   async updateCheckRequest(id: number, requestData: {
     monto?: number;
     cuentaContableProveedor?: string;
@@ -541,136 +295,204 @@ class ApiService {
     conceptoId?: number;
     descripcion?: string;
   }) {
-    console.log('✏️ Updating check request:', { id, requestData });
-    
     const payload = {
       id: id,
       ...requestData
     };
     
-    return this.request(`/api/Solicitudes/${id}`, {
+    return this.request(`/api/solicitudes/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
   }
 
-  // Generar cheque para solicitud
   async generateCheckForRequest(solicitudId: number, numeroCheque: string) {
-    console.log('🏭 Generating check for request:', { solicitudId, numeroCheque });
-    
     const payload = {
       solicitudId: solicitudId,
       numeroCheque: numeroCheque.trim()
     };
     
-    return this.request(`/api/Solicitudes/${solicitudId}/generar-cheque`, {
+    return this.request(`/api/solicitudes/${solicitudId}/generar-cheque`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   }
 
-  // Anular solicitud
+  async getAnullableCheckRequests() {
+    const response = await this.request('/api/solicitudes/anulables');
+    
+    // Map the response data to CheckRequest format for backward compatibility
+    if (response && Array.isArray(response)) {
+      const { mapSolicitudArrayToCheckRequests } = await import('../utils/apiMappers');
+      return {
+        data: mapSolicitudArrayToCheckRequests(response),
+        totalPages: 1,
+        currentPage: 1,
+        totalItems: response.length
+      };
+    }
+    
+    return { data: [], totalPages: 1, currentPage: 1, totalItems: 0 };
+  }
+
   async cancelCheckRequest(id: number) {
-    console.log('❌ Cancelling check request:', id);
-    return this.request(`/api/Solicitudes/${id}/anular`, {
+    return this.request(`/api/solicitudes/${id}/anular`, {
       method: 'POST',
     });
   }
 
   // ========================================
-  // ASIENTOS CONTABLES - ✅ IMPLEMENTADO
+  // ASIENTOS CONTABLES
   // ========================================
   
-  // Obtener todos los asientos contables
   async getAccountingEntries(page = 1, limit = 10, filters: any = {}) {
-    console.log('📊 Getting accounting entries with params:', { page, limit, filters });
-    return this.request('/api/Asientos');
-  }
-
-  // Obtener asientos por enviar
-  async getPendingAccountingEntries() {
-    console.log('📊 Getting pending accounting entries');
-    return this.request<import('../types').AccountingEntry[]>('/api/Asientos/por-enviar');
-  }
-
-  // Obtener asientos por fecha
-  async getAccountingEntriesByDate(fecha: string) {
-    console.log('📊 Getting accounting entries by date:', fecha);
-    return this.request<import('../types').AccountingEntry[]>(`/api/Asientos/por-fecha?fecha=${fecha}`);
-  }
-
-  // Generar asiento contable
-  async generateAccountingEntry(año: number, mes: number) {
-    console.log('➕ Generating accounting entry:', { año, mes });
+    const response = await this.request('/api/asientos');
     
+    // Map the response data to AccountingEntry format for backward compatibility
+    if (response && Array.isArray(response)) {
+      const { mapAsientoArrayToAccountingEntries } = await import('../utils/apiMappers');
+      return {
+        data: mapAsientoArrayToAccountingEntries(response),
+        totalPages: 1, // API doesn't return pagination info yet
+        currentPage: page,
+        totalItems: response.length
+      };
+    }
+    
+    return { data: [], totalPages: 1, currentPage: page, totalItems: 0 };
+  }
+
+  async getAccountingEntriesByDate(fecha: string) {
+    const response = await this.request(`/api/asientos/por-fecha?fecha=${fecha}`);
+    
+    // Map the response data to AccountingEntry format for backward compatibility
+    if (response && Array.isArray(response)) {
+      const { mapAsientoArrayToAccountingEntries } = await import('../utils/apiMappers');
+      return mapAsientoArrayToAccountingEntries(response);
+    }
+    
+    return [];
+  }
+
+  async getPendingAccountingEntries() {
+    const response = await this.request('/api/asientos/por-enviar');
+    
+    // Map the response data to AccountingEntry format for backward compatibility
+    if (response && Array.isArray(response)) {
+      const { mapAsientoArrayToAccountingEntries } = await import('../utils/apiMappers');
+      return mapAsientoArrayToAccountingEntries(response);
+    }
+    
+    return [];
+  }
+
+  async generateAccountingEntry(año: number, mes: number) {
     const payload = {
       año: año,
       mes: mes
     };
     
-    return this.request('/api/Asientos/generar', {
+    return this.request('/api/asientos/generar', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   }
 
-  // Enviar asiento contable
   async postAccountingEntry(id: number) {
-    console.log('📮 Posting accounting entry:', id);
-    return this.request(`/api/Asientos/${id}/enviar`, {
+    return this.request(`/api/asientos/${id}/enviar`, {
+      method: 'POST',
+    });
+  }
+
+  async postAllAccountingEntries() {
+    return this.request('/api/asientos/enviar-todos', {
       method: 'POST',
     });
   }
 
   // ========================================
-  // DASHBOARD - ✅ IMPLEMENTADO
+  // DASHBOARD
   // ========================================
+  
   async getDashboardStats() {
-    console.log('📈 Getting dashboard stats');
-    return this.request('/api/dashboard/stats');
+    try {
+      const response = await this.request<import('../types').DashboardStats>('/api/dashboard/stats');
+      
+      if (response && typeof response === 'object') {
+        // Return the response directly as it matches the new DashboardStats interface
+        return { data: response };
+      }
+      
+      throw new Error('Invalid response format');
+    } catch (error) {
+      // Fallback with default values matching the new interface
+      return {
+        data: {
+          totalProveedores: 0,
+          totalSolicitudesPendientes: 0,
+          totalChequesGenerados: 0,
+          totalSolicitudesAnuladas: 0,
+          montoTotalPendiente: 0,
+          montoTotalGenerado: 0,
+          asientosContablesPendientes: 0,
+          asientosContablesEnviados: 0,
+          conceptosPagoActivos: 0
+        }
+      };
+    }
+  }
+
+  async getDashboardMonthlyStats() {
+    try {
+      return this.request('/api/dashboard/monthly-stats');
+    } catch (error) {
+      return null;
+    }
+  }
+
+  async getDashboardTopProviders() {
+    try {
+      return this.request('/api/dashboard/top-proveedores');
+    } catch (error) {
+      return null;
+    }
   }
 
   // ========================================
-  // USUARIOS - ✅ IMPLEMENTADO
+  // CHEQUES
   // ========================================
-  async getUsers(page = 1, limit = 10, search = '') {
-    console.log('👤 Getting users with params:', { page, limit, search });
-    return this.request(`/api/users?page=${page}&limit=${limit}&search=${search}`);
-  }
-
-  async createUser(user: Omit<import('../types').User, 'id' | 'createdAt' | 'updatedAt'>) {
-    console.log('➕ Creating user:', user);
-    return this.request('/api/users', {
-      method: 'POST',
-      body: JSON.stringify(user),
-    });
-  }
-
-  async updateUser(id: string, user: Partial<import('../types').User>) {
-    console.log('✏️ Updating user:', { id, user });
-    return this.request(`/api/users/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(user),
-    });
-  }
-
-  async deleteUser(id: string) {
-    console.log('🗑️ Deleting user:', id);
-    return this.request(`/api/users/${id}`, {
-      method: 'DELETE',
-    });
+  async getChecks(page = 1, limit = 10, filters: {
+    proveedorId?: string;
+    estado?: string;
+    fechaInicio?: string;
+    fechaFin?: string;
+    montoMinimo?: string;
+    montoMaximo?: string;
+  } = {}) {
+    const params = new URLSearchParams();
+    if (filters.proveedorId) params.append('proveedorId', filters.proveedorId);
+    if (filters.estado) params.append('estado', filters.estado);
+    if (filters.fechaInicio) params.append('fechaInicio', filters.fechaInicio);
+    if (filters.fechaFin) params.append('fechaFin', filters.fechaFin);
+    if (filters.montoMinimo) params.append('montoMinimo', filters.montoMinimo);
+    if (filters.montoMaximo) params.append('montoMaximo', filters.montoMaximo);
+    params.append('tieneChequeGenerado', 'true');
+    params.append('page', page.toString());
+    params.append('limit', limit.toString());
+    
+    const queryString = params.toString();
+    const endpoint = `/api/solicitudes${queryString ? '?' + queryString : ''}`;
+    
+    const response = await this.request<import('../types').SolicitudChequeDto[]>(endpoint);
+    
+    return {
+      data: Array.isArray(response) ? response : [],
+      total: Array.isArray(response) ? response.length : 0,
+      page,
+      limit,
+      totalPages: Math.ceil((Array.isArray(response) ? response.length : 0) / limit)
+    };
   }
 }
 
 export const apiService = new ApiService();
-
-console.log('🚀 API Service initialized with complete endpoint support');
-console.log('🌐 Base URL:', API_BASE_URL);
-console.log('🔒 Using HTTPS - Mixed Content Error resolved');
-console.log('📋 Endpoints implemented:');
-console.log('  ✅ ConceptosPago (GET, POST, PUT, DELETE, by ID, CORS test)');
-console.log('  ✅ Proveedores (GET, POST, PUT, DELETE, by ID, by type, by cedula)');
-console.log('  ✅ Solicitudes (GET, POST, PUT, by ID, pendientes, generar-cheque, anular)');
-console.log('  ✅ Asientos (GET, por-enviar, por-fecha, generar, enviar)');
-console.log('  ✅ Dashboard stats');
-console.log('  ✅ Users management');

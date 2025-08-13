@@ -10,19 +10,38 @@ const ProviderList: React.FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<Provider | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [cedulaSearch, setCedulaSearch] = useState('');
+  const [tipoFilter, setTipoFilter] = useState<'Fisica' | 'Juridica' | ''>('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [usingMockData, setUsingMockData] = useState(false);
 
   useEffect(() => {
     fetchProviders();
-  }, [currentPage, searchTerm]);
+  }, [currentPage, searchTerm, cedulaSearch, tipoFilter]);
 
   const fetchProviders = async () => {
     try {
       setLoading(true);
       console.log('👥 Fetching providers...');
-      const response = await apiService.getProviders(currentPage, 10, searchTerm);
+      
+      let response;
+      
+      if (cedulaSearch.trim()) {
+        // Search by specific cedula/RNC
+        console.log('👥 Searching provider by cedula:', cedulaSearch);
+        const provider = await apiService.getProviderByCedula(cedulaSearch.trim());
+        response = { data: [provider], totalPages: 1 };
+      } else if (tipoFilter) {
+        // Filter by type
+        console.log('👥 Filtering providers by type:', tipoFilter);
+        const providers = await apiService.getProvidersByType(tipoFilter);
+        response = { data: providers, totalPages: 1 };
+      } else {
+        // General search
+        response = await apiService.getProviders(currentPage, 10, searchTerm);
+      }
+      
       console.log('👥 Providers response:', response);
       
       setProviders(response.data || []);
@@ -93,10 +112,10 @@ const ProviderList: React.FC = () => {
   const handleFormSubmit = async (data: Partial<Provider>) => {
     try {
       console.log('📝 Submitting provider form with data:', data);
-      const tipoPersonaMap = { Fisica: 1, Juridica: 2 };
+      // No need to map anymore - use string values directly
       const dataToSend = {
         ...data,
-        tipoPersona: tipoPersonaMap[data.tipoPersona as 'Fisica' | 'Juridica'],
+        tipoPersona: data.tipoPersona, // Keep as string
       };
       if (selectedProvider) {
         console.log('✏️ Updating existing provider:', selectedProvider.id);
@@ -174,22 +193,89 @@ const ProviderList: React.FC = () => {
       </div>
 
       {/* Search and Filters */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 space-y-4">
         <div className="flex items-center space-x-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
             <input
               type="text"
-              placeholder="Buscar proveedores por nombre o cédula/RNC..."
+              placeholder="Buscar proveedores por nombre..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                // Clear other searches when using general search
+                if (e.target.value) {
+                  setCedulaSearch('');
+                  setTipoFilter('');
+                }
+              }}
               className="pl-10 pr-4 py-2 w-full border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              disabled={!!cedulaSearch || !!tipoFilter}
             />
           </div>
-          <button className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-            <Filter className="w-4 h-4" />
-            <span>Filtrar</span>
-          </button>
+        </div>
+
+        {/* Advanced Search Options */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Buscar por cédula/RNC específica..."
+              value={cedulaSearch}
+              onChange={(e) => {
+                setCedulaSearch(e.target.value);
+                // Clear other searches when using cedula search
+                if (e.target.value) {
+                  setSearchTerm('');
+                  setTipoFilter('');
+                }
+              }}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              disabled={!!searchTerm || !!tipoFilter}
+            />
+          </div>
+
+          <select
+            value={tipoFilter}
+            onChange={(e) => {
+              setTipoFilter(e.target.value as 'Fisica' | 'Juridica' | '');
+              // Clear other searches when using type filter
+              if (e.target.value) {
+                setSearchTerm('');
+                setCedulaSearch('');
+              }
+            }}
+            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            disabled={!!searchTerm || !!cedulaSearch}
+          >
+            <option value="">Todos los tipos</option>
+            <option value="Fisica">Persona Física</option>
+            <option value="Juridica">Persona Jurídica</option>
+          </select>
+        </div>
+
+        {/* Clear Filters Button */}
+        {(searchTerm || cedulaSearch || tipoFilter) && (
+          <div className="flex justify-end">
+            <button
+              onClick={() => {
+                setSearchTerm('');
+                setCedulaSearch('');
+                setTipoFilter('');
+              }}
+              className="text-sm text-blue-600 hover:text-blue-800 transition-colors"
+            >
+              Limpiar filtros
+            </button>
+          </div>
+        )}
+
+        {/* Search Help Text */}
+        <div className="text-xs text-gray-500">
+          <p>
+            💡 Usa la búsqueda general por nombre, o busca por cédula/RNC específica, 
+            o filtra por tipo de persona. Solo puedes usar una opción a la vez.
+          </p>
         </div>
       </div>
 
@@ -292,9 +378,9 @@ const ProviderList: React.FC = () => {
           <Building className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">No se encontraron proveedores</h3>
           <p className="text-gray-600 mb-4">
-            {searchTerm ? 'No hay proveedores que coincidan con tus criterios de búsqueda.' : 'Comienza creando tu primer proveedor.'}
+            {(searchTerm || cedulaSearch || tipoFilter) ? 'No hay proveedores que coincidan con tus criterios de búsqueda.' : 'Comienza creando tu primer proveedor.'}
           </p>
-          {!searchTerm && (
+          {!(searchTerm || cedulaSearch || tipoFilter) && (
             <button
               onClick={handleAddProvider}
               className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"

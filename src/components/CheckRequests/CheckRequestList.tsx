@@ -14,7 +14,7 @@ import {
   Calendar,
   User
 } from 'lucide-react';
-import { CheckRequest, Provider } from '../../types';
+import { CheckRequest, Provider, PaginatedResponse } from '../../types';
 import { apiService } from '../../services/api';
 import CheckRequestForm from './CheckRequestForm';
 import GenerateCheckModal from './GenerateCheckModal';
@@ -38,11 +38,38 @@ const CheckRequestList: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [usingMockData, setUsingMockData] = useState(false);
+  const [showingAnullable, setShowingAnullable] = useState(false);
 
   useEffect(() => {
     fetchCheckRequests();
     fetchProviders();
   }, [currentPage, filters]);
+
+  const loadAnullableRequests = async () => {
+    try {
+      setLoading(true);
+      console.log('🔍 Fetching anullable check requests...');
+      
+      const response = await apiService.getAnullableCheckRequests();
+      console.log('🔍 Anullable requests response:', response);
+      
+      // Filter to show only logically anullable requests (Pendiente only)
+      const logicallyAnullable = (response.data || []).filter(request => 
+        request.estado === 'Pendiente'
+      );
+      
+      setCheckRequests(logicallyAnullable);
+      setTotalPages(1); // Since we're filtering, reset pagination
+      setShowingAnullable(true);
+      setUsingMockData(false);
+    } catch (error) {
+      console.error('Error fetching anullable requests:', error);
+      setCheckRequests([]);
+      setShowingAnullable(false);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchCheckRequests = async () => {
     try {
@@ -54,9 +81,10 @@ const CheckRequestList: React.FC = () => {
         proveedorId: filters.proveedorId ? parseInt(filters.proveedorId) : undefined,
         montoMinimo: filters.montoMinimo ? parseFloat(filters.montoMinimo) : undefined,
         montoMaximo: filters.montoMaximo ? parseFloat(filters.montoMaximo) : undefined,
+        estado: filters.estado ? filters.estado as 'Pendiente' | 'Anulada' | 'ChequeGenerado' : undefined,
       };
       
-      const response = await apiService.getCheckRequests(currentPage, 10, filterParams);
+      const response = await apiService.getCheckRequests(currentPage, 10, filterParams) as PaginatedResponse<CheckRequest>;
       console.log('📝 Check requests response:', response);
       
       setCheckRequests(response.data || []);
@@ -221,6 +249,25 @@ const CheckRequestList: React.FC = () => {
 
   return (
     <div className="p-6 space-y-6">
+      {/* Anullable Mode Alert */}
+      {showingAnullable && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex">
+            <div className="flex-shrink-0">
+              <Trash2 className="h-5 w-5 text-red-400" />
+            </div>
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-red-800">
+                Mostrando Solo Solicitudes Anulables
+              </h3>
+              <div className="mt-2 text-sm text-red-700">
+                <p>Estas son las solicitudes que pueden ser anuladas. Haz clic en "Ver Todas" para mostrar todas las solicitudes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Demo Mode Alert */}
       {usingMockData && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -245,13 +292,31 @@ const CheckRequestList: React.FC = () => {
           <h2 className="text-2xl font-bold text-gray-900">Solicitudes de Cheques</h2>
           <p className="text-gray-600 mt-1">Administra las solicitudes de cheques y su procesamiento</p>
         </div>
-        <button
-          onClick={handleAddRequest}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Nueva Solicitud</span>
-        </button>
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={() => {
+              if (showingAnullable) {
+                // Reset to show all requests
+                setShowingAnullable(false);
+                fetchCheckRequests();
+              } else {
+                // Load anullable requests
+                loadAnullableRequests();
+              }
+            }}
+            className={`${showingAnullable ? 'bg-gray-600 hover:bg-gray-700' : 'bg-red-600 hover:bg-red-700'} text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors`}
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>{showingAnullable ? 'Ver Todas' : 'Ver Anulables'}</span>
+          </button>
+          <button
+            onClick={handleAddRequest}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Nueva Solicitud</span>
+          </button>
+        </div>
       </div>
 
       {/* Search and Filters */}

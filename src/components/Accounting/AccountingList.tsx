@@ -27,7 +27,8 @@ const AccountingList: React.FC = () => {
     año: '',
     mes: '',
     fechaInicio: '',
-    fechaFin: ''
+    fechaFin: '',
+    fechaEspecifica: ''
   });
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -42,7 +43,17 @@ const AccountingList: React.FC = () => {
       setLoading(true);
       console.log('📊 Fetching accounting entries...');
       
-      const response = await apiService.getAccountingEntries(currentPage, 10, filters);
+      let response;
+      if (filters.fechaEspecifica) {
+        // Use specific date endpoint
+        response = await apiService.getAccountingEntriesByDate(filters.fechaEspecifica);
+        // Convert to expected format
+        response = { data: response, totalPages: 1 };
+      } else {
+        // Use general endpoint with filters
+        response = await apiService.getAccountingEntries(currentPage, 10, filters);
+      }
+      
       console.log('📊 Accounting entries response:', response);
       
       setEntries(response.data || []);
@@ -136,6 +147,38 @@ const AccountingList: React.FC = () => {
         setEntries(prev => prev.map(entry => 
           entry.id === id ? { ...entry, estado: 'Enviado' as const } : entry
         ));
+      }
+    }
+  };
+
+  const handlePostAllEntries = async () => {
+    const pendingEntries = filteredEntries.filter(entry => entry.estado === 'PorEnviar');
+    
+    if (pendingEntries.length === 0) {
+      alert('No hay asientos pendientes por enviar');
+      return;
+    }
+
+    if (window.confirm(`¿Estás seguro de que quieres enviar todos los ${pendingEntries.length} asientos pendientes?`)) {
+      try {
+        console.log('📮 Posting all accounting entries...');
+        const result = await apiService.postAllAccountingEntries();
+        
+        console.log('✅ Bulk post result:', result);
+        
+        // Show results to user
+        if (result.asientosEnviados > 0) {
+          alert(`✅ ${result.asientosEnviados} asientos enviados exitosamente`);
+        }
+        if (result.asientosFallidos > 0) {
+          alert(`⚠️ ${result.asientosFallidos} asientos fallaron al enviar`);
+        }
+        
+        // Refresh the list
+        fetchEntries();
+      } catch (error) {
+        console.error('💥 Error posting all entries:', error);
+        alert('❌ Error al enviar asientos: ' + (error instanceof Error ? error.message : 'Error desconocido'));
       }
     }
   };
@@ -240,13 +283,28 @@ const AccountingList: React.FC = () => {
           <h2 className="text-2xl font-bold text-gray-900">Asientos Contables</h2>
           <p className="text-gray-600 mt-1">Administra los asientos contables generados automáticamente</p>
         </div>
-        <button
-          onClick={handleGenerateEntry}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Generar Asiento</span>
-        </button>
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={handlePostAllEntries}
+            className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+            disabled={filteredEntries.filter(entry => entry.estado === 'PorEnviar').length === 0}
+          >
+            <Send className="w-4 h-4" />
+            <span>Enviar Todos</span>
+            {filteredEntries.filter(entry => entry.estado === 'PorEnviar').length > 0 && (
+              <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full ml-1">
+                {filteredEntries.filter(entry => entry.estado === 'PorEnviar').length}
+              </span>
+            )}
+          </button>
+          <button
+            onClick={handleGenerateEntry}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Generar Asiento</span>
+          </button>
+        </div>
       </div>
 
       {/* Search and Filters */}
@@ -265,7 +323,7 @@ const AccountingList: React.FC = () => {
         </div>
 
         {/* Advanced Filters */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
           <select
             value={filters.estado}
             onChange={(e) => setFilters(prev => ({ ...prev, estado: e.target.value }))}
@@ -309,19 +367,54 @@ const AccountingList: React.FC = () => {
 
           <input
             type="date"
+            value={filters.fechaEspecifica}
+            onChange={(e) => setFilters(prev => ({ 
+              ...prev, 
+              fechaEspecifica: e.target.value,
+              // Clear other date filters when using specific date
+              fechaInicio: e.target.value ? '' : prev.fechaInicio,
+              fechaFin: e.target.value ? '' : prev.fechaFin
+            }))}
+            className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="Fecha específica"
+            title="Buscar asientos de una fecha específica"
+          />
+
+          <input
+            type="date"
             value={filters.fechaInicio}
-            onChange={(e) => setFilters(prev => ({ ...prev, fechaInicio: e.target.value }))}
+            onChange={(e) => setFilters(prev => ({ 
+              ...prev, 
+              fechaInicio: e.target.value,
+              // Clear specific date when using range
+              fechaEspecifica: e.target.value ? '' : prev.fechaEspecifica
+            }))}
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Fecha inicio"
+            disabled={!!filters.fechaEspecifica}
           />
 
           <input
             type="date"
             value={filters.fechaFin}
-            onChange={(e) => setFilters(prev => ({ ...prev, fechaFin: e.target.value }))}
+            onChange={(e) => setFilters(prev => ({ 
+              ...prev, 
+              fechaFin: e.target.value,
+              // Clear specific date when using range
+              fechaEspecifica: e.target.value ? '' : prev.fechaEspecifica
+            }))}
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             placeholder="Fecha fin"
+            disabled={!!filters.fechaEspecifica}
           />
+        </div>
+
+        {/* Filter Help Text */}
+        <div className="text-xs text-gray-500">
+          <p>
+            💡 Usa "Fecha específica" para buscar asientos de un día exacto, 
+            o usa "Fecha inicio/fin" para buscar en un rango de fechas.
+          </p>
         </div>
       </div>
 

@@ -13,17 +13,17 @@ import {
   Download,
   Eye
 } from 'lucide-react';
-import { Check, Provider } from '../../types';
+import { SolicitudChequeDto, Provider, PaginatedResponse } from '../../types';
 import { apiService } from '../../services/api';
 
 const CheckList: React.FC = () => {
-  const [checks, setChecks] = useState<Check[]>([]);
+  const [solicitudes, setSolicitudes] = useState<SolicitudChequeDto[]>([]);
   const [providers, setProviders] = useState<Provider[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filters, setFilters] = useState({
     proveedorId: '',
-    estado: '',
+    estado: '' as 'Pendiente' | 'Anulada' | 'ChequeGenerado' | '',
     fechaInicio: '',
     fechaFin: '',
     montoMinimo: '',
@@ -41,50 +41,22 @@ const CheckList: React.FC = () => {
   const fetchChecks = async () => {
     try {
       setLoading(true);
-      console.log('💳 Fetching checks...');
+      const filterParams = {
+        proveedorId: filters.proveedorId ? parseInt(filters.proveedorId) : undefined,
+        estado: filters.estado || undefined,
+        fechaInicio: filters.fechaInicio || undefined,
+        fechaFin: filters.fechaFin || undefined,
+        montoMinimo: filters.montoMinimo ? parseFloat(filters.montoMinimo) : undefined,
+        montoMaximo: filters.montoMaximo ? parseFloat(filters.montoMaximo) : undefined,
+      };
       
-      // Since there's no specific checks endpoint, we'll simulate with mock data
-      // In a real implementation, this would call apiService.getChecks()
-      
-      setChecks([
-        {
-          id: 1,
-          numeroCheque: 'CHQ-2024-001',
-          solicitudId: 1,
-          proveedorId: 1,
-          monto: 15000.00,
-          fechaEmision: '2024-01-17T09:00:00Z',
-          estado: 'Emitido',
-          fechaCreacion: '2024-01-17T09:00:00Z',
-          fechaModificacion: null
-        },
-        {
-          id: 2,
-          numeroCheque: 'CHQ-2024-002',
-          solicitudId: 2,
-          proveedorId: 2,
-          monto: 8500.00,
-          fechaEmision: '2024-01-18T11:30:00Z',
-          estado: 'Cobrado',
-          fechaCreacion: '2024-01-18T11:30:00Z',
-          fechaModificacion: '2024-01-20T14:15:00Z'
-        },
-        {
-          id: 3,
-          numeroCheque: 'CHQ-2024-003',
-          solicitudId: 3,
-          proveedorId: 1,
-          monto: 22000.00,
-          fechaEmision: '2024-01-19T16:45:00Z',
-          estado: 'Emitido',
-          fechaCreacion: '2024-01-19T16:45:00Z',
-          fechaModificacion: null
-        }
-      ]);
-      setUsingMockData(true);
+      const response = await apiService.getChecks(currentPage, 10, filterParams);
+      setSolicitudes(response.data || []);
+      setTotalPages(response.totalPages || 1);
+      setUsingMockData(false);
     } catch (error) {
       console.error('Error fetching checks:', error);
-      setChecks([]);
+      setSolicitudes([]);
       setUsingMockData(true);
     } finally {
       setLoading(false);
@@ -100,19 +72,25 @@ const CheckList: React.FC = () => {
     }
   };
 
-  const getProviderName = (proveedorId: number) => {
-    const provider = providers.find(p => p.id === proveedorId);
-    return provider ? provider.nombre : `Proveedor ${proveedorId}`;
+  const getProviderName = (solicitud: SolicitudChequeDto) => {
+    if (solicitud.proveedor) {
+      return solicitud.proveedor.nombre;
+    }
+    if (solicitud.proveedorNombre) {
+      return solicitud.proveedorNombre;
+    }
+    const provider = providers.find(p => p.id === solicitud.proveedorId);
+    return provider ? provider.nombre : `Proveedor ${solicitud.proveedorId}`;
   };
 
   const getStatusColor = (estado: string) => {
     switch (estado) {
-      case 'Emitido':
-        return 'bg-blue-100 text-blue-800';
-      case 'Cobrado':
-        return 'bg-green-100 text-green-800';
-      case 'Anulado':
+      case 'Pendiente':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'Anulada':
         return 'bg-red-100 text-red-800';
+      case 'ChequeGenerado':
+        return 'bg-green-100 text-green-800';
       default:
         return 'bg-gray-100 text-gray-800';
     }
@@ -120,44 +98,60 @@ const CheckList: React.FC = () => {
 
   const getStatusIcon = (estado: string) => {
     switch (estado) {
-      case 'Emitido':
+      case 'Pendiente':
         return <Clock className="w-3 h-3 mr-1" />;
-      case 'Cobrado':
-        return <CheckCircle className="w-3 h-3 mr-1" />;
-      case 'Anulado':
+      case 'Anulada':
         return <XCircle className="w-3 h-3 mr-1" />;
+      case 'ChequeGenerado':
+        return <CheckCircle className="w-3 h-3 mr-1" />;
       default:
         return <Clock className="w-3 h-3 mr-1" />;
     }
   };
 
-  const handleViewCheck = (check: Check) => {
+  const getStatusText = (estado: string) => {
+    switch (estado) {
+      case 'Pendiente':
+        return 'Pendiente';
+      case 'Anulada':
+        return 'Anulada';
+      case 'ChequeGenerado':
+        return 'Cheque Generado';
+      default:
+        return 'Desconocido';
+    }
+  };
+
+  const handleViewCheck = (solicitud: SolicitudChequeDto) => {
     // Simulate opening check details
-    alert(`Ver detalles del cheque ${check.numeroCheque}`);
+    alert(`Ver detalles del cheque ${solicitud.numeroCheque || 'Sin número'}`);
   };
 
-  const handleDownloadCheck = (check: Check) => {
+  const handleDownloadCheck = (solicitud: SolicitudChequeDto) => {
     // Simulate downloading check
-    alert(`Descargar cheque ${check.numeroCheque}`);
+    alert(`Descargar cheque ${solicitud.numeroCheque || 'Sin número'}`);
   };
 
-  const filteredChecks = checks.filter(check => {
-    if (!check) return false;
+  const filteredSolicitudes = solicitudes.filter(solicitud => {
+    if (!solicitud) return false;
     
-    const providerName = getProviderName(check.proveedorId);
+    const providerName = getProviderName(solicitud);
     const searchLower = searchTerm.toLowerCase();
     
     const matchesSearch = (
-      check.numeroCheque.toLowerCase().includes(searchLower) ||
+      (solicitud.numeroCheque && solicitud.numeroCheque.toLowerCase().includes(searchLower)) ||
       providerName.toLowerCase().includes(searchLower)
     );
 
-    const matchesProvider = !filters.proveedorId || check.proveedorId.toString() === filters.proveedorId;
-    const matchesStatus = !filters.estado || check.estado === filters.estado;
+    const matchesProvider = !filters.proveedorId || solicitud.proveedorId.toString() === filters.proveedorId;
+    
+    // Direct string comparison
+    const matchesStatus = !filters.estado || solicitud.estado === filters.estado;
     
     let matchesDateRange = true;
     if (filters.fechaInicio || filters.fechaFin) {
-      const checkDate = new Date(check.fechaEmision);
+      // Use fechaGeneracionCheque if available, otherwise fechaRegistro
+      const checkDate = new Date(solicitud.fechaGeneracionCheque || solicitud.fechaRegistro);
       if (filters.fechaInicio) {
         matchesDateRange = matchesDateRange && checkDate >= new Date(filters.fechaInicio);
       }
@@ -168,10 +162,10 @@ const CheckList: React.FC = () => {
 
     let matchesAmount = true;
     if (filters.montoMinimo) {
-      matchesAmount = matchesAmount && check.monto >= parseFloat(filters.montoMinimo);
+      matchesAmount = matchesAmount && solicitud.monto >= parseFloat(filters.montoMinimo);
     }
     if (filters.montoMaximo) {
-      matchesAmount = matchesAmount && check.monto <= parseFloat(filters.montoMaximo);
+      matchesAmount = matchesAmount && solicitud.monto <= parseFloat(filters.montoMaximo);
     }
 
     return matchesSearch && matchesProvider && matchesStatus && matchesDateRange && matchesAmount;
@@ -248,13 +242,13 @@ const CheckList: React.FC = () => {
 
           <select
             value={filters.estado}
-            onChange={(e) => setFilters(prev => ({ ...prev, estado: e.target.value }))}
+            onChange={(e) => setFilters(prev => ({ ...prev, estado: e.target.value as 'Pendiente' | 'Anulada' | 'ChequeGenerado' | '' }))}
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="">Todos los estados</option>
-            <option value="Emitido">Emitido</option>
-            <option value="Cobrado">Cobrado</option>
-            <option value="Anulado">Anulado</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Anulada">Anulada</option>
+            <option value="ChequeGenerado">Cheque Generado</option>
           </select>
 
           <input
@@ -295,31 +289,31 @@ const CheckList: React.FC = () => {
 
       {/* Checks Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {filteredChecks.map((check) => (
-          <div key={check.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+        {filteredSolicitudes.map((solicitud) => (
+          <div key={solicitud.id} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
                   <CreditCard className="w-5 h-5 text-green-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900">{check.numeroCheque}</h3>
-                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(check.estado)}`}>
-                    {getStatusIcon(check.estado)}
-                    {check.estado}
+                  <h3 className="font-semibold text-gray-900">{solicitud.numeroCheque || 'Sin número'}</h3>
+                  <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(solicitud.estado)}`}>
+                    {getStatusIcon(solicitud.estado)}
+                    {getStatusText(solicitud.estado)}
                   </span>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
                 <button
-                  onClick={() => handleViewCheck(check)}
+                  onClick={() => handleViewCheck(solicitud)}
                   className="p-1 text-blue-600 hover:text-blue-800 transition-colors"
                   title="Ver detalles"
                 >
                   <Eye className="w-4 h-4" />
                 </button>
                 <button
-                  onClick={() => handleDownloadCheck(check)}
+                  onClick={() => handleDownloadCheck(solicitud)}
                   className="p-1 text-green-600 hover:text-green-800 transition-colors"
                   title="Descargar"
                 >
@@ -332,34 +326,52 @@ const CheckList: React.FC = () => {
               <div className="flex items-center space-x-2">
                 <User className="w-4 h-4 text-gray-400" />
                 <span className="text-sm text-gray-600">Proveedor:</span>
-                <span className="text-sm font-medium text-gray-900">{getProviderName(check.proveedorId)}</span>
+                <span className="text-sm font-medium text-gray-900">{getProviderName(solicitud)}</span>
               </div>
               
               <div className="flex items-center space-x-2">
                 <DollarSign className="w-4 h-4 text-gray-400" />
                 <span className="text-sm text-gray-600">Monto:</span>
-                <span className="text-sm font-medium text-gray-900">${check.monto.toLocaleString()}</span>
+                <span className="text-sm font-medium text-gray-900">${solicitud.monto.toLocaleString()}</span>
               </div>
               
               <div className="flex items-center space-x-2">
                 <Calendar className="w-4 h-4 text-gray-400" />
-                <span className="text-sm text-gray-600">Fecha Emisión:</span>
+                <span className="text-sm text-gray-600">Fecha Generación:</span>
                 <span className="text-sm font-medium text-gray-900">
-                  {new Date(check.fechaEmision).toLocaleDateString()}
+                  {solicitud.fechaGeneracionCheque 
+                    ? new Date(solicitud.fechaGeneracionCheque).toLocaleDateString()
+                    : 'No generado'}
                 </span>
               </div>
 
               <div className="flex items-center space-x-2">
                 <FileText className="w-4 h-4 text-gray-400" />
                 <span className="text-sm text-gray-600">Solicitud:</span>
-                <span className="text-sm font-medium text-gray-900">SOL-{check.solicitudId}</span>
+                <span className="text-sm font-medium text-gray-900">SOL-{solicitud.id}</span>
               </div>
+
+              {solicitud.concepto && (
+                <div className="flex items-center space-x-2">
+                  <FileText className="w-4 h-4 text-gray-400" />
+                  <span className="text-sm text-gray-600">Concepto:</span>
+                  <span className="text-sm font-medium text-gray-900">{solicitud.concepto.descripcion}</span>
+                </div>
+              )}
+
+              {solicitud.descripcion && (
+                <div className="flex items-start space-x-2">
+                  <FileText className="w-4 h-4 text-gray-400 mt-0.5" />
+                  <span className="text-sm text-gray-600">Descripción:</span>
+                  <span className="text-sm font-medium text-gray-900">{solicitud.descripcion}</span>
+                </div>
+              )}
             </div>
 
             <div className="text-xs text-gray-500 pt-3 border-t border-gray-200">
-              <p>Creado: {new Date(check.fechaCreacion).toLocaleDateString()}</p>
-              {check.fechaModificacion && (
-                <p>Modificado: {new Date(check.fechaModificacion).toLocaleDateString()}</p>
+              <p>Registrado: {new Date(solicitud.fechaRegistro).toLocaleDateString()}</p>
+              {solicitud.fechaModificacion && (
+                <p>Modificado: {new Date(solicitud.fechaModificacion).toLocaleDateString()}</p>
               )}
             </div>
           </div>
@@ -367,7 +379,7 @@ const CheckList: React.FC = () => {
       </div>
 
       {/* Empty State */}
-      {filteredChecks.length === 0 && !loading && (
+      {filteredSolicitudes.length === 0 && !loading && (
         <div className="text-center py-12">
           <CreditCard className="w-12 h-12 text-gray-400 mx-auto mb-4" />
           <h3 className="text-lg font-medium text-gray-900 mb-2">No se encontraron cheques</h3>
@@ -385,25 +397,25 @@ const CheckList: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="text-center">
             <div className="text-2xl font-bold text-blue-600">
-              {filteredChecks.length}
+              {filteredSolicitudes.length}
             </div>
             <div className="text-sm text-gray-600">Total Cheques</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-green-600">
-              {filteredChecks.filter(c => c.estado === 'Cobrado').length}
+              {filteredSolicitudes.filter(s => s.estado === 3).length}
             </div>
-            <div className="text-sm text-gray-600">Cobrados</div>
+            <div className="text-sm text-gray-600">Generados</div>
           </div>
           <div className="text-center">
-            <div className="text-2xl font-bold text-yellow-600">
-              {filteredChecks.filter(c => c.estado === 'Emitido').length}
+            <div className="text-2xl font-bold text-red-600">
+              {filteredSolicitudes.filter(s => s.estado === 2).length}
             </div>
-            <div className="text-sm text-gray-600">Pendientes</div>
+            <div className="text-sm text-gray-600">Anulados</div>
           </div>
           <div className="text-center">
             <div className="text-2xl font-bold text-gray-900">
-              ${filteredChecks.reduce((sum, c) => sum + c.monto, 0).toLocaleString()}
+              ${filteredSolicitudes.reduce((sum, s) => sum + s.monto, 0).toLocaleString()}
             </div>
             <div className="text-sm text-gray-600">Monto Total</div>
           </div>

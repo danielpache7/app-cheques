@@ -3,16 +3,18 @@ import { Plus, Edit, Trash2, Search, Filter, FileText, CheckCircle, XCircle } fr
 import { Concept } from '../../types';
 import { apiService } from '../../services/api';
 import ConceptForm from './ConceptForm';
+import ApiError from '../Common/ApiError';
+import { ApiError as ApiErrorClass, formatApiError } from '../../utils/apiErrors';
 
 const ConceptList: React.FC = () => {
   const [concepts, setConcepts] = useState<Concept[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | Error | ApiErrorClass | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [selectedConcept, setSelectedConcept] = useState<Concept | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [usingMockData, setUsingMockData] = useState(false);
 
   useEffect(() => {
     fetchConcepts();
@@ -21,33 +23,17 @@ const ConceptList: React.FC = () => {
   const fetchConcepts = async () => {
     try {
       setLoading(true);
+      setError(null);
       console.log('📋 Fetching concepts...');
       const response = await apiService.getConcepts(currentPage, 10, searchTerm);
       console.log('📋 Concepts response:', response);
       
       setConcepts(response.data || []);
       setTotalPages(response.totalPages || 1);
-      setUsingMockData(false);
     } catch (error) {
       console.error('Error fetching concepts:', error);
-      // Mock data for demo
-      setConcepts([
-        {
-          id: 1,
-          descripcion: 'Pago a Proveedores',
-          estado: true,
-          fechaCreacion: '2024-01-01T00:00:00Z',
-          fechaModificacion: null
-        },
-        {
-          id: 2,
-          descripcion: 'Pago de Servicios',
-          estado: true,
-          fechaCreacion: '2024-01-01T00:00:00Z',
-          fechaModificacion: null
-        }
-      ]);
-      setUsingMockData(true);
+      setError(error instanceof Error ? error : new Error('Error desconocido al cargar conceptos'));
+      setConcepts([]);
     } finally {
       setLoading(false);
     }
@@ -70,8 +56,8 @@ const ConceptList: React.FC = () => {
         fetchConcepts();
       } catch (error) {
         console.error('Error deleting concept:', error);
-        // For demo, just remove from local state
-        setConcepts(prev => prev.filter(c => c.id !== id));
+        fetchConcepts(); // Always refresh to see if it actually worked
+        alert(formatApiError(error));
       }
     }
   };
@@ -93,9 +79,7 @@ const ConceptList: React.FC = () => {
       console.log('✅ Concept operation completed successfully');
     } catch (error) {
       console.error('💥 Error saving concept:', error);
-      // For demo, simulate success
-      setShowForm(false);
-      fetchConcepts();
+      alert(formatApiError(error));
     }
   };
 
@@ -119,26 +103,20 @@ const ConceptList: React.FC = () => {
     );
   }
 
+  if (error) {
+    return (
+      <div className="p-6">
+        <ApiError 
+          error={error} 
+          onRetry={fetchConcepts}
+          title="Error al cargar conceptos"
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="p-6 space-y-6">
-      {/* Demo Mode Alert */}
-      {usingMockData && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <div className="flex">
-            <div className="flex-shrink-0">
-              <CheckCircle className="h-5 w-5 text-blue-400" />
-            </div>
-            <div className="ml-3">
-              <h3 className="text-sm font-medium text-blue-800">
-                Modo Demo Activo
-              </h3>
-              <div className="mt-2 text-sm text-blue-700">
-                <p>Mostrando datos de ejemplo de conceptos para demostración.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       <div className="flex items-center justify-between">
         <div>

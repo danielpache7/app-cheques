@@ -10,10 +10,16 @@ interface CheckRequestFormProps {
 }
 
 const CheckRequestForm: React.FC<CheckRequestFormProps> = ({ checkRequest, onSubmit, onCancel }) => {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    proveedorId: number;
+    monto: number;
+    conceptoId?: number;
+    cuentaContableProveedor: string;
+    cuentaContableBanco: string;
+    descripcion: string;
+  }>({
     proveedorId: 0,
     monto: 0,
-    conceptoId: 0,
     cuentaContableProveedor: '',
     cuentaContableBanco: '',
     descripcion: '',
@@ -95,7 +101,12 @@ const CheckRequestForm: React.FC<CheckRequestFormProps> = ({ checkRequest, onSub
       return;
     }
 
-    onSubmit(formData);
+    // Limpiar el objeto antes de enviar
+    const dataToSend = { ...formData };
+    if (!dataToSend.conceptoId || dataToSend.conceptoId === 0) {
+      delete dataToSend.conceptoId;
+    }
+    onSubmit(dataToSend);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
